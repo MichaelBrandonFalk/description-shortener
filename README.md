@@ -54,7 +54,7 @@ bash scripts/fetch_vendor.sh
 .venv/bin/python scripts/build.py
 ```
 
-`VERSION` is the single version source. Every delivered edit must increment it (1.0, 1.1, 1.2, ...), update CHANGELOG.md, and create a new immutable GitHub tag/release and ZIP. Old releases remain available. The build refuses to overwrite an existing versioned ZIP. Do not commit model weights, virtual environments, builds or private input files.
+`VERSION` is the single canonical MAJOR.MINOR.PATCH source for new binaries. Binary releases update CHANGELOG.md and create a new immutable GitHub tag/release. Platforms may release independently; metadata-only integrations retain already-correct published packages. Old releases remain available. The build refuses to overwrite an existing versioned ZIP. Do not commit model weights, virtual environments, builds or private input files.
 
 Use `scripts/release.sh` to publish the current verified version after committing source. GitHub authentication must be configured. Signing/notarization can be added when an Apple Developer ID certificate is available.
 
@@ -85,3 +85,7 @@ These previews support pasted text, XLSX, CSV, DOCX and TXT. Mac document conver
 Linux Mint 22.3 Cinnamon is checked using checksum-pinned official ISO userspace in a CI userspace container: install the exact DEB, launch the sandboxed interface as a regular user, and exercise the packaged model and files. This is not a booted Cinnamon session or GPU hardware test. Other Mint 22.x editions share the Ubuntu 24.04 base but are not individually tested. LMDE is not qualified. See [Mint release notes](https://linuxmint.com/rel_wilma.php).
 
 The browser’s **Unload model to free memory** control releases RAM/GPU resources while keeping the downloaded weights cached. **Load cached model** restores AI processing without downloading the weights again.
+
+## Sweet Suite detection
+
+The app ID is `description-shortener`. [Integration details](docs/sweet_suite_integration.md) document package IDs, legacy names, portable layout and the verified release workflow. The public manifest is [sweet-suite-release.json](https://michaelbrandonfalk.github.io/description-shortener/sweet-suite-release.json). No updater or launcher is bundled.
