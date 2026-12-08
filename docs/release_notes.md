@@ -1,17 +1,12 @@
-Description Shortener V1.5 uses the supplied watermelon artwork for the Mac app iconset, Windows executable/window icon, Linux window and Applications menu icon, and GitHub download-page favicon.
+Description Shortener V1.6.0 adds Sweet Suite detection metadata to the Windows portable build. The shortening engine and pinned model are unchanged.
 
-Shortening behavior, the bundled model, character settings and file support are unchanged from V1.4. The website offers desktop downloads only.
+- Canonical release version comes from VERSION as MAJOR.MINOR.PATCH. Executable ProductVersion/FileVersion and the portable app-version.json derive from it.
+- Windows keeps DescriptionShortener-win32-x64/DescriptionShortener.exe. The marker is beside the executable. This is a portable ZIP, not an installer: no uninstall-registry key is created.
+- Mac V1.5 and Linux V1.5 downloads remain unchanged. Their real installed versions are 1.5, represented as 1.5.0 for semantic-version comparisons.
+- The Mac bundle ID remains com.michaelbrandonfalk.description-shortener; the DEB Package remains description-shortener.
 
-[Public GitHub download page](https://michaelbrandonfalk.github.io/description-shortener/).
+[Public downloads](https://michaelbrandonfalk.github.io/description-shortener/#downloads). [Complete Windows V1.6.0 ZIP](https://description-shortener.great-americ-8514.chatgpt.site/download/Description-Shortener-V1.6.0-Windows-x64.zip).
 
-Complete downloads: [Mac ZIP](https://description-shortener.great-americ-8514.chatgpt.site/download/Description-Shortener-V1.5-Apple-Silicon.zip), [Windows ZIP](https://description-shortener.great-americ-8514.chatgpt.site/download/Description-Shortener-V1.5-Windows-x64.zip), [Linux Mint / Ubuntu DEB](https://description-shortener.great-americ-8514.chatgpt.site/download/Description-Shortener-V1.5-Linux-x64.deb).
+The Windows build remains an unsigned x64 preview. Extract the whole folder into a writable location. Python and the local model are included. The .bin release assets are distribution pieces, not installers; the complete-file link above is the end-user download.
 
-Apple Silicon/macOS 14+, Windows x64, Ubuntu 22.04 x64 and Linux Mint 22.x x64. Downloads include Python and the model; no account or API key is required. Allow 16 GB RAM and about 25 GB installation space. Mac is ad-hoc signed, not notarized; Windows is unsigned. Windows/Linux remain previews. Mint 22.3 userspace was qualified in V1.4; full booted desktop and GPU hardware coverage remain unverified.
-
-Outputs are best effort and should be reviewed. Supporting details may be omitted and model failures may return a flagged source excerpt. Originals remain untouched.
-
-The .bin assets are distribution segments, not standalone installers. Use the complete links above. Checksums and manifests describe the exact complete downloads. Older releases remain available.
-
-Verification: 30 Python tests, 8 browser-rule tests, actual-model and packaged-helper Mac checks, archive CRC, ad-hoc signature integrity, iconset sizes and transparency checks passed. The embedded Mac icon was inspected. Mac UI automation was unavailable because computer-use permission was not granted; no interface layout changes were made.
-
-[Windows/Linux native builds](https://github.com/MichaelBrandonFalk/description-shortener/actions/runs/38437319778), [Windows delivered archive](https://github.com/MichaelBrandonFalk/description-shortener/actions/runs/38438682623), and [Linux installer and installed menu icon](https://github.com/MichaelBrandonFalk/description-shortener/actions/runs/38438168700) passed. These include packaged interface and actual-model/file processing checks. Linux Mint 22.3 userspace coverage remains the V1.4 qualification of the unchanged runtime; V1.5 installer checks ran on Ubuntu 22.04.
+Sweet Suite appId: description-shortener. The public integration manifest is generated only after complete public downloads pass size, SHA-256 and installed-version verification. No updater or Sweet Suite installation is added to this app.
