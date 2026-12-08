@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "appId": "description-shortener",
+  "name": "Description Shortener",
+  "downloads": [
+    {
+      "version": "1.5.0",
+      "os": "macos",
+      "arch": "arm64",
+      "format": "zip",
+      "url": "https://description-shortener.great-americ-8514.chatgpt.site/download/Description-Shortener-V1.5-Apple-Silicon.zip",
+      "sha256": "a62840cfd1bce6e219c59480775b709e355f608c33bef89b10ca8b273e4819b4"
+    },
+    {
+      "version": "1.6.0",
+      "os": "windows",
+      "arch": "x64",
+      "format": "zip",
+      "url": "https://description-shortener.great-americ-8514.chatgpt.site/download/Description-Shortener-V1.6.0-Windows-x64.zip",
+      "sha256": "b4464842ceb82b4f3616c4a1dece26d8243c80626b6070a3964989b76817fa33"
+    },
+    {
+      "version": "1.5.0",
+      "os": "linux",
+      "arch": "x64",
+      "format": "deb",
+      "url": "https://description-shortener.great-americ-8514.chatgpt.site/download/Description-Shortener-V1.5-Linux-x64.deb",
+      "sha256": "fc369d2f8dd44af244adb09870174dda96420fd546b2a8bfea95ce90f518ee59"
+    }
+  ]
+}
