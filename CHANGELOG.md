@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.6.0 (Windows portable)
+
+- Add Sweet Suite portable identity beside DescriptionShortener.exe and derive executable ProductVersion/FileVersion from canonical VERSION.
+- Retain the existing Mac and Linux V1.5 downloads; their installed OS versions normalize to 1.5.0.
+- Generate the public Sweet Suite manifest only after full anonymous downloads pass hash, size and package-metadata verification.
+
 ## V1.5
 
 - Use the supplied watermelon artwork for Mac, Windows and Linux application icons and the download page favicon.
