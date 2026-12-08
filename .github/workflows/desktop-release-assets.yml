@@ -4,10 +4,10 @@ on:
     inputs:
       windows_run:
         description: Windows archive verification run ID
-        required: true
+        required: false
       linux_run:
         description: Ubuntu archive verification run ID
-        required: true
+        required: false
 permissions:
   contents: write
   actions: read
@@ -18,12 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: inputs.windows_run != ''
         with:
           name: Description-Shortener-Windows-x64-verified
           path: verified/windows
           run-id: ${{ inputs.windows_run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: inputs.linux_run != ''
         with:
           name: Description-Shortener-Linux-x64-verified
           path: verified/linux
@@ -32,18 +34,23 @@ jobs:
       - name: Check immutable manifests and upload to the prepared draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WINDOWS_RUN: ${{ inputs.windows_run }}
+          LINUX_RUN: ${{ inputs.linux_run }}
         run: |
           python3 - <<'PY'
-          import json,subprocess
+          import json,os,subprocess
           from pathlib import Path
           version=Path('VERSION').read_text().strip();tag='v'+version
           release=json.loads(subprocess.check_output(['gh','release','view',tag,'--json','isDraft']))
           assert release['isDraft'], 'Assets are uploaded only to a new draft release.'
           files=[]
+          assert os.environ['WINDOWS_RUN'] or os.environ['LINUX_RUN'], 'Select a verified platform.'
           for directory,target in [('windows','Windows-x64'),('linux','Linux-x64')]:
+              if not os.environ['WINDOWS_RUN' if directory=='windows' else 'LINUX_RUN']:continue
               root=Path('verified')/directory
               manifest=json.loads((root/f'Description-Shortener-V{version}-{target}-release.json').read_text())
               assert manifest['version']==version and manifest['platform']==target
+              assert manifest['installed']['appId']=='description-shortener' and manifest['installed']['version']==version
               for part in manifest['parts']:
                   if part.get('model'):continue
                   path=root/part['filename'];assert path.parent==root and path.stat().st_size==part['bytes'];files.append(str(path))

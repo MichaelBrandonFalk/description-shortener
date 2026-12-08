@@ -1,10 +1,13 @@
 {
   "name": "description-shortener-desktop",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "main": "main.cjs",
   "description": "Fully local description shortening for Windows and Linux",
   "author": "Michael Brandon Falk",
   "license": "MIT",
-  "devDependencies": { "electron": "44.7.0", "@electron/packager": "20.3.0" }
+  "devDependencies": {
+    "electron": "44.7.0",
+    "@electron/packager": "20.3.0"
+  }
 }

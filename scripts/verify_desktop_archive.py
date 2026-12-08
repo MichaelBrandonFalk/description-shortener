@@ -1,11 +1,12 @@
 """Verify the delivered archive, then run the extracted/installed native app in CI."""
 import hashlib,json,os,shutil,subprocess,sys,tarfile,urllib.request,zipfile
 from pathlib import Path
+from release_metadata import release_version, verify_package
 
 ROOT=Path(__file__).resolve().parents[1]
 if os.environ.get('GITHUB_ACTIONS')!='true':raise SystemExit('Installer verification runs only on disposable CI hosts.')
 windows=os.name=='nt';target='Windows-x64' if windows else 'Linux-x64'
-version=(ROOT/'VERSION').read_text().strip()
+version=release_version()
 manifest=json.loads((ROOT/'downloads'/f'Description-Shortener-V{version}-{target}-release.json').read_text())
 model=ROOT/'vendor/model.gguf';model.parent.mkdir(exist_ok=True)
 if not model.exists():
@@ -87,4 +88,7 @@ with (folder/'resources/processor/model.gguf').open('rb') as source:assert hashl
 command=[str(folder/('DescriptionShortener.exe' if windows else 'DescriptionShortener')),'--ui-smoke-test']
 subprocess.run(command if windows else ['xvfb-run','-a',*command],check=True)
 subprocess.run([sys.executable,str(ROOT/'scripts/desktop_smoke.py'),str(folder/'resources/processor')],check=True)
+manifest['installed']=verify_package(folder, 'windows' if windows else 'linux', version)
+(final/f'Description-Shortener-V{version}-{target}-release.json').write_text(json.dumps(manifest,indent=2)+'\n')
+print(json.dumps({'verifiedInstalledMetadata':manifest['installed']}),flush=True)
 print('Delivered archive extraction/installation, sandbox, UI and actual-model checks passed.',flush=True)

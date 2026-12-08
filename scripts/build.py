@@ -11,10 +11,11 @@ import subprocess
 import sys
 import struct
 import zipfile
+from release_metadata import release_version, write_marker, verify_package
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
-VERSION = (ROOT/'VERSION').read_text().strip()
+VERSION = release_version()
 APP = ROOT/'dist'/f'Description Shortener V{VERSION}.app'
 ZIP = ROOT/'downloads'/f'Description-Shortener-V{VERSION}-Apple-Silicon.zip'
 MODEL_SHA = '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b'
@@ -71,6 +72,8 @@ plist = {'CFBundleName':f'Description Shortener V{VERSION}','CFBundleDisplayName
 'CFBundleDocumentTypes':[{'CFBundleTypeName':'Description documents','CFBundleTypeRole':'Editor','LSHandlerRank':'Alternate',
 'CFBundleTypeExtensions':['xlsx','csv','docx','txt','rtf','doc','odt','pdf']}]}
 with (APP/'Contents/Info.plist').open('wb') as f: plistlib.dump(plist,f)
+write_marker(macos, VERSION)
+installed_metadata = verify_package(APP, 'macos', VERSION)
 if (ROOT/'build/AppIcon.icns').exists(): shutil.copy2(ROOT/'build/AppIcon.icns', resources/'AppIcon.icns')
 # Ad-hoc signing is for integrity only. Developer ID signing/notarization is a separate release step.
 run(['codesign','--force','--deep','--sign','-',APP])
@@ -104,6 +107,6 @@ with ZIP.open('rb') as archive:
 run(['codesign','--verify','--deep','--strict',APP])
 sha = hashlib.file_digest(open(ZIP,'rb'),'sha256').hexdigest()
 (ROOT/'downloads'/f'SHA256-V{VERSION}.txt').write_text(f'{sha}  {ZIP.name}\n')
-(ROOT/'build/release.json').write_text(json.dumps({'version':VERSION,'archive':ZIP.name,'sha256':sha,'bytes':ZIP.stat().st_size,
+(ROOT/'build/release.json').write_text(json.dumps({'version':VERSION,'installed':installed_metadata,'archive':ZIP.name,'sha256':sha,'bytes':ZIP.stat().st_size,
     'parts':[{'filename':head.name,'bytes':head.stat().st_size}, {'model':True,'bytes':info.file_size}, {'filename':tail.name,'bytes':tail.stat().st_size}]},indent=2)+'\n')
 print(json.dumps({'app':str(APP),'zip':str(ZIP),'sha256':sha}))
