@@ -39,17 +39,64 @@ def installer_url(artifact):
     return SERVICE + name
 
 
-def pe_metadata(data):
+def pe_version_resources(data):
     require(data[:2] == b'MZ', 'Not a Windows executable.')
-    offset = struct.unpack_from('<I', data, 0x3c)[0]
-    require(data[offset:offset+6] == b'PE\0\0\x64\x86', 'Expected Windows x64 executable.')
-    signature = b'\xbd\x04\xef\xfe\x00\x00\x01\x00'
-    positions = [m.start() for m in re.finditer(re.escape(signature), data)]
-    require(len(positions) == 1, 'Missing or ambiguous executable version resource.')
-    values = struct.unpack_from('<6I', data, positions[0])
-    version = values[4] >> 16, values[4] & 0xffff, values[5] >> 16, values[5] & 0xffff
-    require(version[3] == 0, 'Unexpected fourth ProductVersion component.')
-    return canonical('.'.join(map(str, version[:3])))
+    pe = struct.unpack_from('<I', data, 0x3c)[0]
+    require(data[pe:pe+6] == b'PE\0\0\x64\x86', 'Expected Windows x64 executable.')
+    sections = struct.unpack_from('<H', data, pe+6)[0]
+    optional_size = struct.unpack_from('<H', data, pe+20)[0]
+    optional = pe+24
+    require(struct.unpack_from('<H', data, optional)[0] == 0x20b, 'Expected PE32+ optional header.')
+    resource_rva, resource_size = struct.unpack_from('<II', data, optional+112+16)
+    require(resource_rva and resource_size, 'Executable has no version resources.')
+    section_start = optional+optional_size
+
+    def rva_offset(rva):
+        for index in range(sections):
+            entry = section_start+index*40
+            virtual_size, address, raw_size, raw = struct.unpack_from('<IIII', data, entry+8)
+            if address <= rva < address+max(virtual_size, raw_size):
+                result = raw+rva-address
+                require(result < len(data), 'Resource RVA exceeds executable.')
+                return result
+        raise ValueError('Resource RVA is outside executable sections.')
+
+    base = rva_offset(resource_rva)
+
+    def entries(relative):
+        require(0 <= relative <= resource_size-16, 'Invalid resource directory offset.')
+        named, ids = struct.unpack_from('<HH', data, base+relative+12)
+        require(relative+16+(named+ids)*8 <= resource_size, 'Resource directory exceeds section.')
+        return [struct.unpack_from('<II', data, base+relative+16+index*8) for index in range(named+ids)]
+
+    roots = [target & 0x7fffffff for kind, target in entries(0) if kind == 16 and target & 0x80000000]
+    require(len(roots) == 1, 'Missing or ambiguous RT_VERSION directory.')
+    output = []
+    for _, names in entries(roots[0]):
+        require(names & 0x80000000, 'Invalid version name directory.')
+        for _, leaf in entries(names & 0x7fffffff):
+            require(not leaf & 0x80000000, 'Invalid version resource leaf.')
+            require(leaf+16 <= resource_size, 'Version data entry exceeds resource section.')
+            rva, size = struct.unpack_from('<II', data, base+leaf)
+            start = rva_offset(rva)
+            require(start+size <= len(data), 'Version resource exceeds executable.')
+            output.append(data[start:start+size])
+    return output
+
+
+def pe_metadata(data):
+    versions = set()
+    for resource in pe_version_resources(data):
+        key = 'VS_VERSION_INFO\0'.encode('utf-16-le')
+        require(resource[6:6+len(key)] == key, 'Invalid version resource root.')
+        fixed = (6+len(key)+3) & ~3
+        values = struct.unpack_from('<6I', resource, fixed)
+        require(values[:2] == (0xfeef04bd, 0x10000), 'Invalid fixed file version signature.')
+        version = values[4] >> 16, values[4] & 0xffff, values[5] >> 16, values[5] & 0xffff
+        require(version[3] == 0, 'Unexpected fourth ProductVersion component.')
+        versions.add(canonical('.'.join(map(str, version[:3]))))
+    require(len(versions) == 1, 'Missing or conflicting executable ProductVersion.')
+    return versions.pop()
 
 
 def inspect_installer(path, os_name):

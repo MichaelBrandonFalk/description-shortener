@@ -36,9 +36,22 @@ class SweetSuiteManifestTests(unittest.TestCase):
                 validate_manifest(manifest)
 
     def test_portable_marker_binds_actual_executable_version(self):
-        exe = bytearray(256);exe[:2] = b'MZ';struct.pack_into('<I', exe, 0x3c, 64)
+        exe = bytearray(2048);exe[:2] = b'MZ';struct.pack_into('<I', exe, 0x3c, 64)
         exe[64:70] = b'PE\0\0\x64\x86'
-        struct.pack_into('<6I', exe, 128, 0xfeef04bd, 0x10000, 0x10006, 0, 0x10006, 0)
+        struct.pack_into('<H', exe, 70, 1);struct.pack_into('<H', exe, 84, 240)
+        struct.pack_into('<H', exe, 88, 0x20b)
+        struct.pack_into('<II', exe, 216, 0x1000, 512)
+        struct.pack_into('<IIII', exe, 336, 512, 0x1000, 512, 512)
+        for relative in [0, 32, 64]:struct.pack_into('<H', exe, 512+relative+14, 1)
+        struct.pack_into('<II', exe, 528, 16, 0x80000020)
+        struct.pack_into('<II', exe, 560, 1, 0x80000040)
+        struct.pack_into('<II', exe, 592, 1033, 96)
+        struct.pack_into('<II', exe, 608, 0x1080, 92)
+        struct.pack_into('<HHH', exe, 640, 92, 52, 0)
+        key='VS_VERSION_INFO\0'.encode('utf-16-le');exe[646:646+len(key)]=key
+        struct.pack_into('<6I', exe, 680, 0xfeef04bd, 0x10000, 0x10006, 0, 0x10006, 0)
+        # A signature-like byte sequence outside RT_VERSION must not affect detection.
+        struct.pack_into('<6I', exe, 1500, 0xfeef04bd, 0x10000, 0x90000, 0, 0x90000, 0)
         self.assertEqual(pe_metadata(exe), '1.6.0')
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'portable.zip'
